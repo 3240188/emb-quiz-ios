@@ -3,11 +3,7 @@ on:
   push:
     branches: [ probe ]
 jobs:
-  hello:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "runner works"
   mac:
     runs-on: macos-14
     steps:
-      - run: echo "mac works" && sw_vers
+      - run: echo "mac works" && sw_vers && xcodebuild -version
