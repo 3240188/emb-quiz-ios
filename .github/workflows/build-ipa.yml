@@ -7,7 +7,11 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,5 +43,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: EmbQuiz-unsigned-ipa
+          name: ipa-${{ matrix.os }}
           path: EmbQuiz-unsigned.ipa
