@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>嵌入式系统及应用I · 刷题</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="嵌入式刷题">
+<meta name="theme-color" content="#2F62E0">
+
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:#eef1f6;color:#16202c;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+  #app{height:100%;display:flex;flex-direction:column;max-width:680px;margin:0 auto;background:#eef1f6;position:relative}
+  .safe-top{height:env(safe-area-inset-top);flex:0 0 auto}
+
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(22,32,44,.06);padding:16px}
+  .btn{border:none;border-radius:12px;font-size:16px;font-weight:600;padding:13px 18px;background:#e9edf5;color:#33425c;
+    cursor:pointer;font-family:inherit}
+  .btn:active{transform:scale(.985);opacity:.9}
+  .btn.primary{background:linear-gradient(135deg,#3a7bfd,#2f62e0);color:#fff;box-shadow:0 6px 16px rgba(47,98,224,.28)}
+  .btn.ghost{background:#fff;border:1px solid #dde3ee}
+  .btn[disabled]{opacity:.42}
+  .row{display:flex;gap:10px;align-items:center}
+
+  /* ---- iOS 适配 ---- */
+  html,body{-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;background:#eef1f6}
+  input,textarea{-webkit-user-select:text}
+  button,.btn,.opt,.mode,.gitem{-webkit-appearance:none;appearance:none}
+  #app{height:100vh;height:100dvh}
+  .scroll{overscroll-behavior:contain}
+  .safe-top{height:max(env(safe-area-inset-top),0px)}
+  .muted{color:#7b8798;font-size:13px}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+
+  .hero{padding:20px 20px 16px;background:linear-gradient(160deg,#2f62e0,#4b8bf5 58%,#6aa6ff);color:#fff;border-radius:0 0 26px 26px}
+  .hero h1{margin:4px 0 4px;font-size:23px;letter-spacing:.5px}
+  .hero p{margin:0;font-size:13px;opacity:.92}
+  .statbar{display:flex;gap:10px;margin-top:16px}
+  .stat{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;text-align:center}
+  .stat b{display:block;font-size:19px;font-weight:700;line-height:1.25}
+  .stat span{font-size:11px;opacity:.85}
+
+  .mode{display:flex;align-items:center;gap:14px;padding:16px;margin-top:14px;background:#fff;border-radius:16px;
+    box-shadow:0 2px 10px rgba(22,32,44,.06)}
+  .mode .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+  .mode h3{margin:0;font-size:16.5px}
+  .mode p{margin:2px 0 0;font-size:12.5px;color:#7b8798}
+  .mode .go{margin-left:auto;color:#a9b4c6;font-size:22px}
+
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px 8px}
+  .topbar .back{width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid #e2e8f2;display:flex;
+    align-items:center;justify-content:center;font-size:19px;color:#4a5a73;flex:0 0 auto}
+  .topbar .title{font-weight:700;font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar .timer{font-weight:700;color:#2f62e0;font-size:15px;background:#e7efff;padding:5px 10px;border-radius:10px;
+    font-variant-numeric:tabular-nums}
+  .pbar{height:5px;background:#dfe6f2;margin:0 14px;border-radius:4px;overflow:hidden;flex:0 0 auto}
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,#3a7bfd,#6aa6ff);width:0}
+
+  .qwrap{position:relative;margin-top:12px;padding-top:34px}
+  .qhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .qno{font-size:12.5px;font-weight:700;color:#2f62e0;background:#e7efff;padding:2px 8px;border-radius:8px}
+  .qtext{font-size:17px;font-weight:600;line-height:1.6;letter-spacing:.2px;word-break:break-word}
+  .blankspan{display:inline-block;min-width:52px;border-bottom:2px solid #b9c8e6;position:relative;top:2px}
+
+  .peekbtn{position:absolute;right:14px;top:12px;display:flex;align-items:center;gap:4px;height:28px;padding:0 10px;
+    border-radius:14px;border:1px solid #cfdcf5;background:#f4f8ff;color:#2f62e0;font-size:12.5px;font-weight:600;
+    font-family:inherit;z-index:3}
+  .peekbtn:active{background:#e2ecff}
+  .peekbtn.used{color:#c07a12;border-color:#f0dcb4;background:#fff8ec}
+
+  .opts{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:13px;background:#f7f9fd;
+    border:1.5px solid #e6ecf6;font-size:15.5px;line-height:1.5;color:#22304a}
+  .opt .k{width:22px;height:22px;border-radius:7px;background:#fff;border:1.5px solid #cfd9ea;color:#5d6d86;
+    font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:2px}
+  .opt.sel{border-color:#3a7bfd;background:#eef4ff}
+  .opt.sel .k{background:#3a7bfd;border-color:#3a7bfd;color:#fff}
+  .opt.ok{border-color:#17a673;background:#eafaf3}
+  .opt.ok .k{background:#17a673;border-color:#17a673;color:#fff}
+  .opt.no{border-color:#e5484d;background:#fdeded}
+  .opt.no .k{background:#e5484d;border-color:#e5484d;color:#fff}
+
+  .typebox{margin-top:14px}
+  .typebox input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #e6ecf6;background:#f7f9fd;
+    font-size:15.5px;font-family:inherit;color:#22304a;outline:none}
+  .typebox input:focus{border-color:#3a7bfd;background:#fff}
+
+  .feed{margin-top:14px;border-radius:13px;padding:12px 14px;font-size:14px;line-height:1.65;word-break:break-word}
+  .feed.ok{background:#eafaf3;color:#0d7a52}
+  .feed.no{background:#fdeded;color:#b3261e}
+  .feed.info{background:#f2f6ff;color:#2c4a86}
+  .selfgrade{display:flex;gap:10px;margin-top:12px}
+  .selfgrade .btn{flex:1}
+
+  .footbar{padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;background:#eef1f6;flex:0 0 auto}
+  .footbar .btn{flex:1}
+
+  #peek{position:absolute;left:16px;right:16px;bottom:86px;z-index:20;background:#1e2b40;color:#fff;border-radius:14px;
+    padding:14px 16px;box-shadow:0 10px 30px rgba(16,26,42,.35);opacity:0;transform:translateY(10px);
+    transition:opacity .18s,transform .18s;pointer-events:none}
+  #peek.show{opacity:1;transform:translateY(0)}
+  #peek .pt{font-size:12px;opacity:.65;margin-bottom:4px;display:flex;justify-content:space-between}
+  #peek .pa{font-size:18px;font-weight:700;line-height:1.5;word-break:break-word}
+
+  .mask{position:fixed;inset:0;background:rgba(14,22,36,.45);z-index:40;display:none}
+  .mask.show{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height:78%;overflow-y:auto;max-width:680px;margin:0 auto}
+  .sheet h4{margin:0 0 12px;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+  .gitem{aspect-ratio:1/1;border-radius:10px;background:#f1f4fa;color:#5d6d86;font-size:13.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;border:1.5px solid transparent}
+  .gitem.done{background:#e6f0ff;color:#2f62e0;border-color:#c8dbf9}
+  .gitem.cur{border-color:#3a7bfd;box-shadow:0 0 0 2px rgba(58,123,253,.18);color:#2f62e0}
+
+  .ring{width:132px;height:132px;margin:6px auto 0;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .val b{font-size:32px;font-weight:800;line-height:1}
+  .ring .val span{font-size:12px;color:#7b8798;margin-top:4px}
+  .kpis{display:flex;gap:10px;margin-top:16px}
+  .kpi{flex:1;background:#f7f9fd;border-radius:12px;padding:10px;text-align:center}
+  .kpi b{display:block;font-size:18px}
+  .kpi span{font-size:11.5px;color:#7b8798}
+  .wq{padding:14px 0;border-bottom:1px solid #eef1f6}
+  .wq:last-child{border-bottom:none}
+  .wq .t{font-size:15px;font-weight:600;line-height:1.55;word-break:break-word}
+  .wq .a{font-size:13.5px;margin-top:6px;word-break:break-word}
+  .tag{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;margin-right:6px;white-space:nowrap}
+  .tag.bad{background:#fdeded;color:#c0392b}
+  .tag.good{background:#eafaf3;color:#0d8a5c}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="safe-top"></div>
+  <div id="screen" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <div id="peek"><div class="pt"><span>参考答案</span><span id="peekcd">3 秒后自动关闭</span></div><div class="pa" id="peekans"></div></div>
+  <div class="mask" id="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+const DATA = {"choice":[{"no":1,"q":"STM32F407 的片上外设不包括（　）","opts":["ADC","DAC","USB","独立 GPU"],"ans":"D"},{"no":2,"q":"STM32F407 微处理器采用的 ARM 内核是（　）","opts":["Cortex-M0","Cortex-M3","Cortex-M4","Cortex-A9"],"ans":"C"},{"no":3,"q":"Cortex-M 系列内核采用的指令集是（　）","opts":["ARM 指令集","Thumb 指令集","Thumb-2 指令集","x86 指令集"],"ans":"C"},{"no":4,"q":"STM32F407 的 AHB 总线最高频率为（　）","opts":["168MHz","84MHz","42MHz","216MHz"],"ans":"A"},{"no":5,"q":"STM32F407 的 SRAM 容量约为（　）","opts":["64KB","192KB","512KB","1MB"],"ans":"B"},{"no":6,"q":"Cortex-M4 内核包含多少个寄存器组（　）","opts":["1 个","2 个","4 个","8 个"],"ans":"B"},{"no":7,"q":"微控制器与微处理器相比，最大的特点是（　）","opts":["主频更高","片上集成了存储器和外设","功耗更低","运算能力更强"],"ans":"B"},{"no":8,"q":"STM32F407 的 Flash 存储器容量为（　）","opts":["64KB","128KB","512KB","1MB"],"ans":"D"},{"no":9,"q":"关于 STM32F407，下列说法错误的是（　）","opts":["采用哈佛结构","支持浮点运算","内核是 Cortex-M4","主频固定不可配置"],"ans":"D"},{"no":10,"q":"STM32F407 的启动方式（BOOT 引脚）决定的是（　）","opts":["程序从哪个存储器启动","主频大小","GPIO 方向","中断优先级"],"ans":"A"},{"no":11,"q":"STM32F407 属于 ARM 的哪一系列内核（　）","opts":["Cortex-A","Cortex-R","Cortex-M","ARM11"],"ans":"C"},{"no":12,"q":"Cortex-M4 内核相比 Cortex-M3 增加了（　）","opts":["硬件浮点单元 FPU","更多 GPIO","更大 Flash","更高工作电压"],"ans":"A"},{"no":13,"q":"下列属于 STM32 低功耗模式的是（　）","opts":["睡眠模式","停止模式","待机模式","以上都是"],"ans":"D"},{"no":14,"q":"STM32F407 的最高主频通常为（　）","opts":["72MHz","168MHz","216MHz","48MHz"],"ans":"B"},{"no":15,"q":"STM32F407 内部通过什么提供高主频时钟（　）","opts":["内部 RC 振荡器","外部晶振+PLL 倍频","直接使用 HSE","低速晶振"],"ans":"B"},{"no":16,"q":"关于 GPIO 复用功能，下列说法正确的是（　）","opts":["复用功能只能用于输入","复用功能允许引脚连接内部外设","复用功能不能用于 USART","复用功能与输出模式互斥"],"ans":"B"},{"no":17,"q":"STM32 GPIO 的 ODR 寄存器作用是（　）","opts":["读取输入电平","设置输出电平","配置模式","配置复用功能"],"ans":"B"},{"no":18,"q":"模拟输入模式下，GPIO 引脚连接的内部电路是（　）","opts":["施密特触发器","ADC 采样通道","上拉电阻","推挽输出"],"ans":"B"},{"no":19,"q":"GPIO 的推挽输出模式下，输出高电平和低电平的驱动能力（　）","opts":["高电平强、低电平弱","两者相同","低电平强、高电平弱","都无驱动能力"],"ans":"B"},{"no":20,"q":"下列哪个不属于 STM32 GPIO 的输出速度选项（　）","opts":["低速 2MHz","中速 25MHz","高速 50MHz","超高速 200MHz"],"ans":"D"},{"no":21,"q":"开漏输出的典型应用不包括（　）","opts":["IIC 总线","电平转换","线与","驱动大电流 LED 的推挽输出"],"ans":"D"},{"no":22,"q":"用 GPIO 直接驱动 LED 时，通常采用什么接法（　）","opts":["LED 阳极接引脚、阴极接地","LED 阳极接 VCC、阴极经限流电阻接引脚","LED 直接并联","不需要限流电阻"],"ans":"B"},{"no":23,"q":"GPIO 端口最大可承受的灌电流/拉电流一般不超过（　）","opts":["1mA","25mA","100mA","500mA"],"ans":"B"},{"no":24,"q":"GPIO 输入上拉电阻的作用是（　）","opts":["防止引脚悬空时电平不确定","提高输出电流","降低功耗","加快输出速度"],"ans":"A"},{"no":25,"q":"GPIO 输入模式中，读取引脚实际电平的是（　）","opts":["模拟输入","浮空输入","上拉输入","输出模式"],"ans":"B"},{"no":26,"q":"用 GPIO 驱动一个共阳极数码管，要使某一段点亮，对应引脚应输出（　）","opts":["高电平","低电平","高阻态","取决于上拉电阻"],"ans":"B"},{"no":27,"q":"用 GPIO 驱动共阴极数码管，要使某一段点亮，对应引脚应输出（　）","opts":["高电平","低电平","高阻态","任意电平"],"ans":"A"},{"no":28,"q":"STM32F407 有 GPIO 端口 A～G，其中 GPIO 端口的寄存器位于（　）","opts":["AHB1 总线","APB1 总线","APB2 总线","内部 FLASH"],"ans":"A"},{"no":29,"q":"若按键一端接 GND、另一端接 GPIO，无外部上拉时，引脚应配置为（　）","opts":["浮空输入","上拉输入","下拉输入","模拟输入"],"ans":"B"},{"no":30,"q":"STM32 引脚默认（复位后）的状态通常是（　）","opts":["输出高电平","输出低电平","浮空输入","上拉输入"],"ans":"C"},{"no":31,"q":"STM32 中每个 GPIO 端口由多少个引脚组成（　）","opts":["8 个","16 个","32 个","4 个"],"ans":"B"},{"no":32,"q":"需要实现\"线与\"功能时，GPIO 应配置为（　）","opts":["推挽输出","开漏输出","浮空输入","模拟输入"],"ans":"B"},{"no":33,"q":"配置 GPIO 引脚为输出时，需要设置的关键寄存器是（　）","opts":["MODER","IDR","ADC 寄存器","NVIC 寄存器"],"ans":"A"},{"no":34,"q":"STM32F407 的 GPIO 工作电压通常为（　）","opts":["8V","3.3V","5.0V","12V"],"ans":"B"},{"no":35,"q":"若按键一端接 VCC、另一端接 GPIO，无外部下拉时，引脚应配置为（　）","opts":["上拉输入","下拉输入","浮空输入","模拟输入"],"ans":"B"},{"no":36,"q":"EXTI 的中断线 0～4，每个线对应的引脚是（　）","opts":["一个固定引脚","各端口编号相同的引脚（PAx/PBx/…）","任意引脚","仅 PA 端口"],"ans":"B"},{"no":37,"q":"STM32 的 NVIC 可编程中断源（外部中断线）数量为（　）","opts":["8 个","16 个","32 个","多个（F4 系列较多）"],"ans":"D"},{"no":38,"q":"下列不属于 STM32 中断源的是（　）","opts":["外部中断","定时器中断","串口中断","GPIO 输出电平变化（非中断）"],"ans":"D"},{"no":39,"q":"一个按键连接到 PA0，希望在按键按下瞬间触发中断，应配置 EXTI 为（　）","opts":["上升沿触发","下降沿触发","电平触发","任意触发"],"ans":"B"},{"no":40,"q":"中断响应过程中，CPU 首先执行的操作是（　）","opts":["保存现场（入栈）","执行中断服务函数","清除中断标志","恢复现场"],"ans":"A"},{"no":41,"q":"进入中断后，若不清除中断标志，可能导致（　）","opts":["中断重复触发（卡死）","中断不再触发","程序崩溃","无影响"],"ans":"A"},{"no":42,"q":"中断服务函数（ISR）中应尽量避免的操作是（　）","opts":["耗时过长或调用阻塞函数","清除中断标志","读取外设数据","置标志位"],"ans":"A"},{"no":43,"q":"STM32 中断优先级分组中，若分组为 4，则抢占优先级占用的位数是（　）","opts":["0 位","2 位","4 位","8 位"],"ans":"C"},{"no":44,"q":"STM32 上电复位后，默认的中断优先级分组是（　）","opts":["分组 0","分组 1","分组 3","分组 4"],"ans":"A"},{"no":45,"q":"抢占优先级相同时，中断响应的先后由什么决定（　）","opts":["响应优先级（子优先级）","中断向量号","中断请求时间","随机"],"ans":"A"},{"no":46,"q":"清除外部中断标志的方法是（　）","opts":["向中断标志寄存器写 1","读中断标志寄存器","复位单片机","关闭中断"],"ans":"A"},{"no":47,"q":"关于中断嵌套，下列说法正确的是（　）","opts":["高抢占优先级中断可打断低抢占优先级中断","低抢占优先级中断可打断高抢占优先级中断","任何中断都不能嵌套","响应优先级可打断抢占优先级"],"ans":"A"},{"no":48,"q":"中断向量表的作用是（　）","opts":["存储中断服务函数的入口地址","存储变量","存储程序代码","存储外设配置"],"ans":"A"},{"no":49,"q":"关于中断优先级，下列说法错误的是（　）","opts":["抢占优先级决定嵌套能力","响应优先级决定同抢占级的响应顺序","数值越大优先级越高","分组决定抢占/响应位分配"],"ans":"C"},{"no":50,"q":"抢占优先级数值与优先级高低的关系是（　）","opts":["数值越大优先级越高","数值越小优先级越高","数值与优先级无关","随机决定"],"ans":"B"},{"no":51,"q":"STM32 中，中断服务函数的名字通常写在哪个文件中（　）","opts":["main.c","stm32f4xx_it.c","startup 文件","头文件"],"ans":"B"},{"no":52,"q":"中断与轮询相比，主要优势是（　）","opts":["实时性更好、CPU 利用率更高","实现更简单","代码更短","不需要硬件支持"],"ans":"A"},{"no":53,"q":"外部中断/事件控制器 EXTI 有多少条中断线（　）","opts":["8 条","16 条","23 条","32 条"],"ans":"C"},{"no":54,"q":"两个中断同时请求，A 的抢占优先级为 1、B 的抢占优先级为 2，下列说法正确的是（　）","opts":["A 可打断 B","B 可打断 A","两者按响应优先级决定","无法确定"],"ans":"A"},{"no":55,"q":"NVIC 的主要功能是（　）","opts":["管理中断的使能与优先级","产生 PWM 波形","配置 DMA 通道","控制 GPIO 输出"],"ans":"A"},{"no":56,"q":"FSMC 的地址线与数据线是（　）","opts":["复用或分离的并行总线","串行总线","无线接口","模拟接口"],"ans":"A"},{"no":57,"q":"与并行 SRAM 相比，串行 Flash 的特点是（　）","opts":["引脚少、速率较慢","引脚多、速率快","无需时钟","只能读不能写"],"ans":"A"},{"no":58,"q":"FSMC 的主要作用是（　）","opts":["扩展外部存储器、与存储器直接通信","产生 PWM","采集模拟量","无线通信"],"ans":"A"},{"no":59,"q":"FSMC 总线宽度可以配置为（　）","opts":["8 位、16 位","仅 8 位","仅 16 位","仅 32 位"],"ans":"A"},{"no":60,"q":"关于 NAND Flash 与 NOR Flash，下列说法正确的是（　）","opts":["NOR 支持随机读取、适合存代码","NAND 支持随机读取","NOR 容量大","两者完全相同"],"ans":"A"},{"no":61,"q":"需要外扩一块大容量并行 SRAM 作为数据缓存，应使用 STM32F407 的哪个接口（　）","opts":["FSMC","SPI","I2C","USART"],"ans":"A"},{"no":62,"q":"每个 FSMC 存储块的固定大小为（　）","opts":["128MB","256MB","512MB","1MB"],"ans":"B"},{"no":63,"q":"下列不属于 FSMC 特性的是（　）","opts":["支持多种存储器类型","支持等待周期配置","支持 DMA 访问","只能连接一种存储器"],"ans":"D"},{"no":64,"q":"STM32F4 的 FSMC 模块将外部存储器划分为几个存储块（　）","opts":["2 个","4 个","8 个","16 个"],"ans":"B"},{"no":65,"q":"FSMC 的时序配置寄存器用于（　）","opts":["设置读写时序参数","设置中断","设置时钟","设置 GPIO"],"ans":"A"},{"no":66,"q":"FSMC 可以连接的外部存储器类型不包括（　）","opts":["SRAM","NOR Flash","NAND Flash","内部寄存器"],"ans":"D"},{"no":67,"q":"使用 FSMC 扩展 SRAM 的主要目的是（　）","opts":["扩大数据存储容量","提升主频","增加 GPIO","降低功耗"],"ans":"A"},{"no":68,"q":"FSMC 的四种存储块中，支持 SRAM/NOR 的是（　）","opts":["Bank1","Bank2","Bank3","Bank4"],"ans":"A"},{"no":69,"q":"若系统 RAM 不足，最直接的解决方案是（　）","opts":["通过 FSMC 外扩 SRAM","降低主频","关闭外设","增加 Flash"],"ans":"A"},{"no":70,"q":"连接 NOR Flash 时通常使用的接口模式是（　）","opts":["FSMC","SPI","IIC","CAN"],"ans":"A"},{"no":71,"q":"看门狗适合检测的程序故障是（　）","opts":["死循环、程序跑飞","语法错误","逻辑算法错误","数据计算错误"],"ans":"A"},{"no":72,"q":"若系统主时钟失效，仍能正常工作的看门狗是（　）","opts":["IWDG","WWDG","两者都不能","两者都能"],"ans":"A"},{"no":73,"q":"WWDG 相比 IWDG 的优势是（　）","opts":["能检测过早喂狗的时序异常","时钟更独立","功耗更低","无优势"],"ans":"A"},{"no":74,"q":"IWDG 的典型应用场景是（　）","opts":["系统级可靠复位兜底","检测时序异常","高速采样","通信"],"ans":"A"},{"no":75,"q":"IWDG 的预分频器和重装载寄存器写操作前需要（　）","opts":["解锁（写关键字）","关闭中断","复位","无需操作"],"ans":"A"},{"no":76,"q":"独立看门狗 IWDG 的时钟频率约为（　）","opts":["32kHz","8MHz","16MHz","1MHz"],"ans":"A"},{"no":77,"q":"看门狗的主要作用是（　）","opts":["防止程序跑飞/死机","提供系统时钟","管理中断","采集数据"],"ans":"A"},{"no":78,"q":"关于窗口看门狗\"窗口\"的含义，正确的是（　）","opts":["喂狗时间必须在允许的窗口内","看门狗有多个窗口","窗口指显示窗口","无特殊含义"],"ans":"A"},{"no":79,"q":"IWDG 与 WWDG 的区别之一是（　）","opts":["IWDG 时钟独立、WWDG 依赖系统时钟","WWDG 时钟独立","两者完全相同","IWDG 依赖系统时钟"],"ans":"A"},{"no":80,"q":"IWDG 一旦使能，能否被软件关闭（　）","opts":["不能，只能复位","可以随时关闭","需要外部中断关闭","上电自动关闭"],"ans":"A"},{"no":81,"q":"窗口看门狗（WWDG）的时钟来源于（　）","opts":["LSI","PCLK1（APB1）","HSE","HSI"],"ans":"B"},{"no":82,"q":"关于 WWDG，下列说法正确的是（　）","opts":["必须在窗口期内喂狗","任何时候喂狗都有效","不需要喂狗","只有复位功能"],"ans":"A"},{"no":83,"q":"IWDG 递减计数器减到 0 时的结果是（　）","opts":["产生系统复位","产生中断","停止计数","无操作"],"ans":"A"},{"no":84,"q":"独立看门狗（IWDG）的时钟来源于（　）","opts":["HSE","HSI","LSI","PLL"],"ans":"C"},{"no":85,"q":"喂狗操作的本质是（　）","opts":["重装载计数器值","关闭看门狗","清除中断标志","改变时钟"],"ans":"A"},{"no":86,"q":"IIC 的时钟极性是（　）","opts":["由主机产生时钟，固定不变","由从机产生","双方协商变化","不需要时钟"],"ans":"A"},{"no":87,"q":"常见的 UART 波特率是（　）","opts":["9600","115200","两者都是","都不是"],"ans":"C"},{"no":88,"q":"USART 属于哪种通信方式（　）","opts":["异步串行","同步串行","并行","无线"],"ans":"A"},{"no":89,"q":"波特率的单位是（　）","opts":["bit/s","Hz","V","A"],"ans":"A"},{"no":90,"q":"下列传感器通常使用 IIC 接口的是（　）","opts":["BH1750 光照传感器","普通按键","LED","蜂鸣器"],"ans":"A"},{"no":91,"q":"USART 发送数据时，数据帧中最低位先发送的是（　）","opts":["起始位后先发数据最低位","数据最高位","校验位","停止位"],"ans":"A"},{"no":92,"q":"UART 通信中，起始位和停止位的作用是（　）","opts":["帧同步","数据校验","错误检测","流量控制"],"ans":"A"},{"no":93,"q":"异步通信中，用于表征数据传输速率的量是（　）","opts":["波特率","频率","电压","占空比"],"ans":"A"},{"no":94,"q":"多个 IIC 从设备挂在同一条总线上，主机与某一从设备通信前必须先（　）","opts":["发送起始信号和从机地址","拉高片选","发送停止信号","复位总线"],"ans":"A"},{"no":95,"q":"IIC 总线通过什么实现多从机寻址（　）","opts":["从机地址","片选","仲裁线","独立数据线"],"ans":"A"},{"no":96,"q":"IIC 标准模式的速率是（　）","opts":["100kbit/s","1Mbit/s","10Mbit/s","9600bit/s"],"ans":"A"},{"no":97,"q":"以下哪个外设不属于 STM32F407 的通信接口（　）","opts":["SPI","I2C","USART","ADC"],"ans":"D"},{"no":98,"q":"关于 CAN 总线（补充通信知识），下列错误的是（　）","opts":["CAN 是多主总线","CAN 用于汽车电子","CAN 是异步串行总线","CAN 速率一般较低"],"ans":"D"},{"no":99,"q":"关于 SPI 与 IIC 的比较，正确的是（　）","opts":["SPI 速率高、连线多；IIC 速率低、连线少","SPI 连线少","IIC 速率更高","两者完全相同"],"ans":"A"},{"no":100,"q":"IIC 总线由哪两根线组成（　）","opts":["SCL 和 SDA","MOSI 和 MISO","TX 和 RX","CS 和 CLK"],"ans":"A"},{"no":101,"q":"SPI 的全双工通信依靠（　）","opts":["MOSI 和 MISO 同时收发","分时复用一根线","片选切换","地址寻址"],"ans":"A"},{"no":102,"q":"关于 IIC 总线，下列说法正确的是（　）","opts":["需要片选信号","是同步串行总线","支持全双工通信","只能连接一个从设备"],"ans":"B"},{"no":103,"q":"SPI 总线共有几根信号线（　）","opts":["2 根","3 根","4 根","5 根"],"ans":"C"},{"no":104,"q":"SPI 的四种工作模式由什么决定（　）","opts":["时钟极性 CPOL 和相位 CPHA","波特率","数据位数","片选电平"],"ans":"A"},{"no":105,"q":"SPI 的主从选择通过什么实现（　）","opts":["片选信号 CS","地址","时钟极性","数据内容"],"ans":"A"},{"no":106,"q":"12 位 ADC 的分辨率对应的量化级数是（　）","opts":["256","1024","4096","65536"],"ans":"C"},{"no":107,"q":"测量模拟信号时，若 ADC 输入电压超过参考电压，结果会（　）","opts":["饱和为满量程值","报错","归零","负值"],"ans":"A"},{"no":108,"q":"STM32F407 的 ADC 分辨率是（　）","opts":["8 位","10 位","12 位","16 位"],"ans":"C"},{"no":109,"q":"使用 ADC 前通常需要进行的操作是（　）","opts":["配置时钟、校准、配置通道","直接读数据","无需配置","只设置 GPIO"],"ans":"A"},{"no":110,"q":"关于 DMA 与 ADC 配合，下列说法正确的是（　）","opts":["DMA 可自动搬运 ADC 转换结果，减少 CPU 负担","DMA 只能用于内存","ADC 不能与 DMA 配合","无关系"],"ans":"A"},{"no":111,"q":"STM32F407 的 ADC 共有几个（　）","opts":["1 个","2 个","3 个","4 个"],"ans":"C"},{"no":112,"q":"逐次逼近型 ADC 的特点是（　）","opts":["速度较快、精度较高","速度最慢","精度最低","只能测直流"],"ans":"A"},{"no":113,"q":"ADC 转换的三个基本步骤是（　）","opts":["采样、保持、转换","采样、量化、编码","放大、滤波、转换","采样、放大、编码"],"ans":"B"},{"no":114,"q":"STM32 的 ADC 可以配置为（　）","opts":["单次转换","连续转换","扫描模式","以上都是"],"ans":"D"},{"no":115,"q":"关于 STM32 内部温度传感器，下列说法正确的是（　）","opts":["通过内部 ADC 通道读取","需要外接传感器","不能测量温度","使用 SPI 接口"],"ans":"A"},{"no":116,"q":"逐次逼近 ADC 的转换时间主要取决于（　）","opts":["位数和时钟频率","输入电压","温度","外部干扰"],"ans":"A"},{"no":117,"q":"ADC 采样定理要求采样频率至少是信号最高频率的（　）","opts":["1 倍","2 倍","4 倍","0.5 倍"],"ans":"B"},{"no":118,"q":"若参考电压为 3.3V，12 位 ADC 的最小分辨率约为（　）","opts":["0.8mV","3.2mV","8mV","0.3mV"],"ans":"A"},{"no":119,"q":"下列不属于 ADC 性能指标的是（　）","opts":["分辨率","转换速率","精度","波特率"],"ans":"D"},{"no":120,"q":"ADC 的参考电压通常接（　）","opts":["稳定的基准电压源","任意电平","地","悬空"],"ans":"A"},{"no":121,"q":"PWM 控制直流电机转速的原理是（　）","opts":["改变占空比改变平均电压","改变频率","改变电流方向","改变相位"],"ans":"A"},{"no":122,"q":"编码器接口模式使用定时器的哪个功能（　）","opts":["双通道输入捕获","PWM 输出","ADC","USART"],"ans":"A"},{"no":123,"q":"输入捕获模式的作用是（　）","opts":["测量外部信号的频率或脉宽","输出 PWM","生成时钟","计数按键"],"ans":"A"},{"no":124,"q":"定时器计数到 ARR 值后会发生（　）","opts":["溢出更新事件（可触发中断）","复位整个芯片","停止工作","无操作"],"ans":"A"},{"no":125,"q":"关于 PWM 分辨率，下列说法正确的是（　）","opts":["由 ARR 值决定","固定不变","由电压决定","由温度决定"],"ans":"A"},{"no":126,"q":"定时器实现 1 秒定时的原理是（　）","opts":["设置分频和重装载值使计数溢出周期为 1 秒","直接等待","使用延时函数","无法实现"],"ans":"A"},{"no":127,"q":"PWM 信号的周期由定时器的哪个寄存器决定（　）","opts":["CCRx","PSC","ARR","CNT"],"ans":"C"},{"no":128,"q":"定时器的计数时钟频率由什么决定（　）","opts":["输入时钟和预分频器 PSC","仅 ARR","仅 CNT","GPIO"],"ans":"A"},{"no":129,"q":"若定时器时钟为 84MHz，预分频 8400，则计数频率为（　）","opts":["10kHz","1kHz","100Hz","84MHz"],"ans":"A"},{"no":130,"q":"定时器中断在下列哪个事件时触发（　）","opts":["计数器溢出（更新事件）","上电","GPIO 变化","串口接收"],"ans":"A"},{"no":131,"q":"PWM 信号的占空比由定时器的哪个寄存器决定（　）","opts":["ARR","CCRx","PSC","CNT"],"ans":"B"},{"no":132,"q":"占空比为 50% 的 PWM 信号，高电平时间与周期的关系是（　）","opts":["高电平占一半","高电平占全部","恒为低","恒为高"],"ans":"A"},{"no":133,"q":"高级定时器相比通用定时器的特点是（　）","opts":["支持带死区的互补 PWM","位数更多","时钟更快","无区别"],"ans":"A"},{"no":134,"q":"输出比较模式的作用是（　）","opts":["产生 PWM 或定时输出","测量信号","采样模拟量","通信"],"ans":"A"},{"no":135,"q":"通用定时器 TIM 的计数器位数是（　）","opts":["8 位","16 位","32 位","24 位"],"ans":"B"},{"no":136,"q":"信号量在操作系统中的作用是（　）","opts":["实现任务同步与互斥","传输数据","提供时钟","存储数据"],"ans":"A"},{"no":137,"q":"关于中断与任务的关系，下列说法正确的是（　）","opts":["中断优先级通常高于任务优先级","任务优先级高于中断","两者无关","不能共存"],"ans":"A"},{"no":138,"q":"关于嵌入式系统低功耗设计，下列说法错误的是（　）","opts":["低功耗模式可降低功耗","时钟门控可省电","提高主频一定省电","合理使用睡眠模式可省电"],"ans":"C"},{"no":139,"q":"裸机程序与基于 RTOS 的程序相比（　）","opts":["RTOS 更易管理多任务、实时性更好","裸机一定更快","RTOS 不需要硬件","无区别"],"ans":"A"},{"no":140,"q":"死锁产生的原因之一是（　）","opts":["多个任务互相等待对方占用的资源","内存不足","主频过低","时钟不准"],"ans":"A"},{"no":141,"q":"实时操作系统引入的主要目的是（　）","opts":["提高实时性、可管理多任务","增加代码量","降低性能","美观"],"ans":"A"},{"no":142,"q":"嵌入式系统的三大组成部分是（　）","opts":["硬件、软件、嵌入式操作系统（或应用）","CPU、内存、硬盘","显示器、键盘、主机","传感器、执行器、电源"],"ans":"A"},{"no":143,"q":"嵌入式系统常用的开发语言是（　）","opts":["C/C++","汇编","两者都是","都不是"],"ans":"C"},{"no":144,"q":"实时嵌入式操作系统分为（　）","opts":["硬实时和软实时","单任务和多任务","分时和实时","抢占和非抢占"],"ans":"A"},{"no":145,"q":"任务的三种基本状态是（　）","opts":["就绪、运行、阻塞（等待）","就绪、运行、停止","开始、运行、结束","就绪、阻塞、删除"],"ans":"A"},{"no":146,"q":"任务调度中，抢占式调度的特点是（　）","opts":["高优先级任务可抢占 CPU","任务按顺序执行","不能被打断","无优先级"],"ans":"A"},{"no":147,"q":"上下文切换指的是（　）","opts":["任务间切换时保存/恢复现场","切换电源","切换屏幕","切换外设"],"ans":"A"},{"no":148,"q":"下列属于嵌入式操作系统的是（　）","opts":["μC/OS、FreeRTOS、RT-Thread","Windows","DOS","Office"],"ans":"A"},{"no":149,"q":"硬实时系统的特点是（　）","opts":["必须在严格时限内响应","响应时间可长可短","无实时要求","只用于游戏"],"ans":"A"},{"no":150,"q":"嵌入式系统的主要特点是（　）","opts":["专用性强、资源受限、实时性要求高","通用性强","资源无限","无需实时"],"ans":"A"}],"blank":[{"no":1,"q":"STM32F407 中 GPIO 输入状态可以配置为____、上拉、下拉、____。","ans":"浮空（输入）；模拟（输入）"},{"no":2,"q":"STM32 的 GPIO 输出模式主要有____输出和____输出两种。","ans":"推挽；开漏"},{"no":3,"q":"输出模式中除必须用开漏模式的场合，在硬件配置时通常使用____模式。","ans":"推挽（输出）"},{"no":4,"q":"GPIO 引脚用于连接 ADC 采样通道时应配置为____输入模式。","ans":"模拟"},{"no":5,"q":"按键一端接地、另一端接 GPIO 且无外部上拉时，引脚应配置为____输入。","ans":"上拉"},{"no":6,"q":"STM32F407 的 GPIO 工作电压通常为____V。","ans":"3.3"},{"no":7,"q":"共阳极数码管某段点亮时，对应引脚应输出____电平。","ans":"低"},{"no":8,"q":"GPIO 的 MODER 寄存器用于配置引脚的____（模式）。","ans":"模式"},{"no":9,"q":"开漏输出的特点是只能输出低电平或____，高电平需外部上拉。","ans":"高阻态"},{"no":10,"q":"STM32 每个 GPIO 端口包含____个引脚。","ans":"16"},{"no":11,"q":"STM32 的通用定时器 TIM，是一个通过____驱动的____位自动装载计数器构成。","ans":"可编程预分频器（PSC）；16"},{"no":12,"q":"PWM 信号的周期由定时器的____寄存器决定，占空比由____寄存器决定。","ans":"ARR；CCRx"},{"no":13,"q":"定时器的计数时钟由输入时钟经____（预分频器）分频得到。","ans":"预分频器"},{"no":14,"q":"定时器计数溢出时会产生____事件，可触发中断。","ans":"更新（溢出）"},{"no":15,"q":"输入捕获模式用于测量外部信号的____和____。","ans":"频率；脉宽"},{"no":16,"q":"若定时器时钟为 84MHz，欲得到 1kHz 的计数频率，预分频值应设为____。","ans":"83999（84MHz/1kHz-1）"},{"no":17,"q":"高级定时器支持带____的互补 PWM 输出，适合驱动电机。","ans":"死区"},{"no":18,"q":"通用定时器的计数器是____位（向上/向下/双向）自动装载计数器。","ans":"16"},{"no":19,"q":"输出比较模式通过比较 CNT 与____寄存器的值来产生输出。","ans":"CCRx"},{"no":20,"q":"定时器实现精确延时的基本原理是利用____溢出产生定时中断。","ans":"计数器"},{"no":21,"q":"实时嵌入式操作系统分为____和____。","ans":"硬实时；软实时"},{"no":22,"q":"任务的三种基本状态是就绪、____和阻塞（等待）。","ans":"运行"},{"no":23,"q":"抢占式调度中，____优先级的任务可以抢占 CPU。","ans":"高"},{"no":24,"q":"用于实现任务同步与互斥的机制有____和互斥量等。","ans":"信号量"},{"no":25,"q":"嵌入式系统的三大组成部分是硬件、____和嵌入式应用软件。","ans":"嵌入式操作系统"},{"no":26,"q":"上下文切换是指任务切换时保存和____现场。","ans":"恢复"},{"no":27,"q":"硬实时系统要求在____的时限内完成响应。","ans":"严格（规定）"},{"no":28,"q":"常用的嵌入式实时操作系统有 FreeRTOS、____、RT-Thread 等。","ans":"μC/OS"},{"no":29,"q":"信号量主要用于任务的____和互斥。","ans":"同步"},{"no":30,"q":"多任务环境下，多个任务互相等待对方资源会导致____。","ans":"死锁"},{"no":31,"q":"STM32F4 的 FSMC 模块将外部存储器划分为____个存储块，固定大小为____MB。","ans":"4；256"},{"no":32,"q":"FSMC 可以连接的外部存储器主要有 SRAM、____Flash 和 NAND Flash。","ans":"NOR"},{"no":33,"q":"FSMC 的总线宽度可配置为____位或____位。","ans":"8；16"},{"no":34,"q":"需要外扩大容量并行 SRAM 作为数据缓存时，应使用____接口。","ans":"FSMC"},{"no":35,"q":"NOR Flash 支持____（随机/顺序）读取，适合存储程序代码。","ans":"随机"},{"no":36,"q":"FSMC 的____寄存器用于配置读写时序参数。","ans":"时序配置（BTR）"},{"no":37,"q":"串行 Flash（如 SPI Flash）相比并行存储器，优点是引脚____。","ans":"少"},{"no":38,"q":"FSMC 的 Bank1 支持连接____和 NOR Flash。","ans":"SRAM"},{"no":39,"q":"外部存储器的地址线和数据线通过____（并行/串行）总线连接。","ans":"并行"},{"no":40,"q":"使用 FSMC 外扩 SRAM 的主要目的是扩大____容量。","ans":"数据存储"},{"no":41,"q":"异步通信中，用于表征数据的传输速率是____。","ans":"波特率"},{"no":42,"q":"UART 通信的波特率单位是____。","ans":"bit/s"},{"no":43,"q":"IIC 总线由____和____两根线组成。","ans":"SCL；SDA"},{"no":44,"q":"SPI 总线共有____根信号线，分别是 SCLK、MOSI、MISO 和____。","ans":"4；CS（片选）"},{"no":45,"q":"IIC 总线是____（同步/异步）串行总线，SPI 也是同步串行总线。","ans":"同步"},{"no":46,"q":"异步串行通信中，一帧数据通常包含起始位、____位、校验位和停止位。","ans":"数据"},{"no":47,"q":"IIC 标准模式的速率为____kbit/s。","ans":"100"},{"no":48,"q":"多从机 IIC 通信时，主机通过发送____来寻址从设备。","ans":"从机地址"},{"no":49,"q":"SPI 的主从设备通过____信号进行选择。","ans":"片选（CS）"},{"no":50,"q":"常见 UART 波特率有 9600 和____。","ans":"115200"},{"no":51,"q":"ADC 转换的三个基本步骤是采样、____、编码。","ans":"量化"},{"no":52,"q":"STM32F407 的 ADC 分辨率为____位。","ans":"12"},{"no":53,"q":"12 位 ADC 的量化级数为____个。","ans":"4096"},{"no":54,"q":"采样定理要求采样频率至少为信号最高频率的____倍。","ans":"2"},{"no":55,"q":"独立看门狗 IWDG 的时钟来源于____振荡器。","ans":"LSI（内部低速）"},{"no":56,"q":"窗口看门狗 WWDG 的时钟来源于____（PCLK1/APB1）。","ans":"PCLK1（APB1）"},{"no":57,"q":"看门狗的作用是防止程序____或死机。","ans":"跑飞"},{"no":58,"q":"中断服务函数通常写在____文件中（stm32f4xx 系列）。","ans":"stm32f4xx_it.c"},{"no":59,"q":"STM32 中管理中断使能与优先级的是____控制器。","ans":"NVIC"},{"no":60,"q":"抢占优先级数值越____（大/小），中断优先级越高。","ans":"小"}]};
+const LET = ['A','B','C','D'];
+const ITEMS = [];
+DATA.choice.forEach(c => ITEMS.push({type:'c', no:c.no, q:c.q, opts:c.opts, ans:c.ans}));
+DATA.blank.forEach(b => ITEMS.push({type:'b', no:b.no, q:b.q, ans:b.ans}));
+const TOTAL = ITEMS.length;
+
+const KEY = 'emq_v1';
+let S = loadStore();
+function loadStore(){
+  try{ return Object.assign({seq:null,rnd:null,test:null,stat:{right:0,wrong:0},last:null}, JSON.parse(localStorage.getItem(KEY)||'{}')); }
+  catch(e){ return {seq:null,rnd:null,test:null,stat:{right:0,wrong:0},last:null}; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function newState(order){ return {order:order, i:0, ans:{}, note:{}, rev:{}, peek:{}}; }
+function newSeq(){ return newState(ITEMS.map((_,i)=>i)); }
+function newRnd(){ return newState(shuffle(ITEMS.map((_,i)=>i))); }
+function newTest(){
+  const cs = shuffle(DATA.choice.map((_,i)=>i)).slice(0,50);
+  const bs = shuffle(DATA.blank.map((_,i)=>i)).slice(0,10).map(i=>DATA.choice.length+i);
+  const o = shuffle(cs.concat(bs));
+  return {order:o, i:0, ans:{}, note:{}, rev:{}, peek:{}, start:Date.now(), limit:45*60*1000, done:false};
+}
+
+let route = {name:'home'};
+let mode = 'seq';
+function go(name, extra){ route = Object.assign({name:name}, extra||{}); render(); }
+function st(){ return mode==='seq' ? S.seq : (mode==='rnd' ? S.rnd : S.test); }
+function curIdx(){ return route.i!=null ? route.i : st().i; }
+function setIdx(i){ st().i = i; save(); route.i = i; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nbsp(s){ return esc(s).replace(/_{2,}/g,'<span class="blankspan"></span>'); }
+
+function render(){
+  const sc = document.getElementById('screen');
+  hidePeek(true);
+  if(route.name==='home') sc.innerHTML = viewHome();
+  else if(route.name==='practice') sc.innerHTML = viewPractice();
+  else if(route.name==='result') sc.innerHTML = viewResult();
+  const box = sc.querySelector('.scroll'); if(box) box.scrollTop = 0;
+  if(route.name==='practice' && mode==='test' && S.test && !S.test.done) startTimer();
+}
+
+/* ---------------- 首页 ---------------- */
+function viewHome(){
+  const done = S.seq ? Object.keys(S.seq.ans).length : 0;
+  const r = S.stat.right, w = S.stat.wrong;
+  const rate = (r+w) ? Math.round(r/(r+w)*100) : 0;
+  return `
+  <div class="hero">
+    <h1>嵌入式系统及应用 I</h1>
+    <p>选择题 150 + 填空题 60 · 共 ${TOTAL} 题</p>
+    <div class="statbar">
+      <div class="stat"><b>${done}</b><span>顺序已练</span></div>
+      <div class="stat"><b>${rate}%</b><span>累计正确率</span></div>
+      <div class="stat"><b>${S.last && S.last.score!=null ? S.last.score : '—'}</b><span>上次模考</span></div>
+    </div>
+  </div>
+  <div class="scroll" style="padding-top:4px">
+    ${modeCard('seq','📖','#3a7bfd','顺序练习','按题库原顺序，选择→填空依次过一遍', pctOf(S.seq))}
+    ${modeCard('rnd','🔀','#8b5cf6','乱序练习','全题库随机打乱，避免记题号位置', pctOf(S.rnd))}
+    ${modeCard('test','⏱','#f08a24','模拟测试','随机 50 选择 + 10 填空，限时 45 分钟', S.test && S.test.done ? 100 : 0)}
+    <div class="card" style="margin-top:14px;font-size:13px;color:#6b7889;line-height:1.75">
+      <b style="color:#22304a">使用说明</b><br>
+      · 题目右上角“查看答案”小按钮可临时看参考答案，3 秒后自动消失，看过的题会打上标记；<br>
+      · 选择题点选即判对错，填空题核对后自评“答对/答错”；<br>
+      · 进度自动保存在本机，退出后可接着上次的位置继续；<br>
+      · 模考交卷后给出分数与错题回顾。
+    </div>
+    <div style="height:14px"></div>
+  </div>`;
+}
+function pctOf(s){ return s ? Math.round(Object.keys(s.ans).length/s.order.length*100) : 0; }
+function modeCard(k, ic, color, t, d, p){
+  return `<div class="mode" onclick="startMode('${k}')">
+    <div class="ic" style="background:linear-gradient(135deg,${color},${color}cc)">${ic}</div>
+    <div style="flex:1;min-width:0">
+      <h3>${t}</h3><p>${d}</p>
+      ${p ? `<div style="margin-top:8px;height:4px;background:#eef1f6;border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${p}%;background:${color}"></i></div>` : ''}
+    </div>
+    <div class="go">›</div>
+  </div>`;
+}
+
+/* ---------------- 开始 ---------------- */
+function startMode(k){
+  mode = k;
+  if(k==='seq'){ if(!S.seq) { S.seq = newSeq(); save(); } go('practice',{i:S.seq.i}); }
+  else if(k==='rnd'){ if(!S.rnd) { S.rnd = newRnd(); save(); } go('practice',{i:S.rnd.i}); }
+  else {
+    const hasOld = S.test && S.test.done;
+    if(hasOld && !confirm('上次模考已交卷。开始一场新的模考？')){ go('result',{test:true}); return; }
+    S.test = newTest(); save(); go('practice',{i:0});
+  }
+}
+
+/* ---------------- 练习页 ---------------- */
+function viewPractice(){
+  const s = st(), i = curIdx(), it = ITEMS[s.order[i]], total = s.order.length;
+  const ans = s.ans[i], peeked = !!s.peek[i], doneN = Object.keys(s.ans).length;
+  const isTest = (mode==='test');
+  let body = '';
+
+  if(it.type==='c'){
+    body += `<div class="opts">` + it.opts.map((o,k)=>{
+      const L = LET[k]; let cls = 'opt';
+      if(isTest){ if(ans===L) cls += ' sel'; }
+      else if(ans){ if(L===it.ans) cls += ' ok'; else if(L===ans) cls += ' no'; }
+      return `<div class="${cls}" onclick="pick('${L}')"><div class="k">${L}</div><div style="flex:1">${esc(o)}</div></div>`;
+    }).join('') + `</div>`;
+    if(!isTest && ans){
+      const ok = (ans===it.ans);
+      body += `<div class="feed ${ok?'ok':'no'}">${ok ? '✅ <b>回答正确</b>' : '❌ <b>回答错误</b>，正确答案是 <b>'+it.ans+'</b>（'+esc(it.opts[LET.indexOf(it.ans)]||'')+'）'}</div>`;
+    }
+  } else {
+    if(isTest){
+      body += `<div class="typebox"><input id="txt" placeholder="写下你的答案（可不填）" value="${esc(ans||'')}" oninput="noteInput(this.value)"></div>`;
+      if(ans) body += `<div class="feed info">已记录作答，交卷后统一判分</div>`;
+    } else if(ans){
+      const ok = (ans==='__right__');
+      body += `<div class="feed ${ok?'ok':'no'}">${ok?'✅ 已记为<b>答对</b>':'❌ 已记为<b>答错</b>'}<br>参考答案：<b>${esc(it.ans)}</b></div>
+      <div class="selfgrade"><button class="btn ghost" onclick="setBlank('__right__')">改为答对</button>
+      <button class="btn ghost" onclick="setBlank('__wrong__')">改为答错</button></div>`;
+    } else if(s.rev[i]){
+      body += `<div class="feed info">参考答案：<b>${esc(it.ans)}</b><br>你的作答：${esc((s.note&&s.note[i])||'（未填写）')}</div>
+      <div class="selfgrade"><button class="btn ghost" style="border-color:#bde9d7;background:#eafaf3;color:#0d8a5c" onclick="setBlank('__right__')">✅ 我答对了</button>
+      <button class="btn ghost" style="border-color:#f6cece;background:#fdeded;color:#b3261e" onclick="setBlank('__wrong__')">❌ 我答错了</button></div>`;
+    } else {
+      body += `<div class="typebox"><input id="txt" placeholder="写下你的答案（可不填）" value="${esc(ans||'')}" oninput="noteInput(this.value)"></div>
+      <button class="btn primary" style="width:100%;margin-top:12px" onclick="revealBlank()">核对答案 · 自评</button>`;
+    }
+  }
+
+  const qtext = it.type==='c' ? esc(it.q) : nbsp(it.q);
+  const peekCls = peeked ? 'peekbtn used' : 'peekbtn';
+
+  return `
+  <div class="topbar">
+    <div class="back" onclick="backHome()">‹</div>
+    <div class="title">${isTest?'模拟测试':(mode==='seq'?'顺序练习':'乱序练习')} · 已答 ${doneN}/${total}</div>
+    ${isTest?'<div class="timer" id="timer">45:00</div>':''}
+    ${isTest?'<div class="back" onclick="openSheet()">▦</div>':''}
+  </div>
+  <div class="pbar"><i style="width:${(i+1)/total*100}%"></i></div>
+  <div class="scroll">
+    <div class="qwrap card">
+      <button class="${peekCls}" onclick="peek()">👁 查看答案</button>
+      <div class="qhead">
+        <span class="qno">${it.type==='c' ? '选择题 '+it.no : '填空题 '+it.no}</span>
+        ${peeked ? '<span class="pill" style="background:#fff8ec;color:#c07a12">已查看</span>' : ''}
+      </div>
+      <div class="qtext">${qtext}</div>
+      ${body}
+    </div>
+    <div style="height:12px"></div>
+  </div>
+  <div class="footbar">
+    <button class="btn ghost" ${i===0?'disabled':''} onclick="step(-1)">上一题</button>
+    <button class="btn primary" onclick="${(isTest && i===total-1) ? 'submitTest(false)' : 'step(1)'}">${(isTest && i===total-1) ? '交卷' : (i===total-1 ? '完成' : '下一题')}</button>
+  </div>`;
+}
+
+function noteInput(v){ st().note[curIdx()] = v; }
+function pick(L){
+  const s = st(), i = curIdx(), it = ITEMS[s.order[i]];
+  if(mode==='test'){ s.ans[i] = L; save(); render(); return; }
+  if(s.ans[i]) return;
+  s.ans[i] = L;
+  if(L===it.ans) S.stat.right++; else S.stat.wrong++;
+  save(); render();
+}
+function revealBlank(){
+  const s = st(), i = curIdx();
+  const v = document.getElementById('txt');
+  if(v) s.note[i] = v.value.trim();
+  s.rev[i] = true; save(); render();
+}
+function setBlank(v){
+  const s = st(), i = curIdx();
+  if(s.ans[i] && s.ans[i]!=='__right__' && s.ans[i]!=='__wrong__') return;
+  const prev = s.ans[i];
+  s.ans[i] = v;
+  if(!prev){
+    if(v==='__right__') S.stat.right++; else S.stat.wrong++;
+  } else if(prev!==v){
+    if(v==='__right__'){ S.stat.right++; S.stat.wrong--; } else { S.stat.wrong++; S.stat.right--; }
+  }
+  save(); render();
+}
+function step(d){
+  const s = st(), total = s.order.length;
+  let n = curIdx() + d;
+  if(n<0) n = 0; if(n>total-1) n = total-1;
+  setIdx(n); render();
+}
+function backHome(){
+  if(mode==='test' && S.test && !S.test.done){
+    if(!confirm('模考尚未交卷，返回首页将保留进度，确定返回？')) return;
+  }
+  go('home');
+}
+
+/* ---------------- 临时查看答案 ---------------- */
+let peekT = null, peekI = null;
+function peek(){
+  const s = st(), i = curIdx(), it = ITEMS[s.order[i]];
+  const txt = it.type==='c' ? (it.ans + '. ' + (it.opts[LET.indexOf(it.ans)]||'')) : it.ans;
+  document.getElementById('peekans').textContent = txt;
+  document.getElementById('peekcd').textContent = '3 秒后自动关闭';
+  document.getElementById('peek').classList.add('show');
+  s.peek[i] = true; save();
+  const btn = document.querySelector('.peekbtn'); if(btn) btn.classList.add('used');
+  let n = 3;
+  clearInterval(peekI); clearTimeout(peekT);
+  peekI = setInterval(()=>{ n--; const c = document.getElementById('peekcd'); if(c && n>0) c.textContent = n+' 秒后自动关闭'; }, 1000);
+  peekT = setTimeout(hidePeek, 3000);
+}
+function hidePeek(now){
+  const el = document.getElementById('peek'); if(el) el.classList.remove('show');
+  clearTimeout(peekT); clearInterval(peekI);
+  if(now) return;
+  render();
+}
+
+/* ---------------- 计时 ---------------- */
+let tick = null;
+function startTimer(){
+  clearInterval(tick);
+  const paint = ()=>{
+    const s = S.test; if(!s || s.done){ clearInterval(tick); return; }
+    const left = s.limit - (Date.now() - s.start);
+    if(left <= 0){ clearInterval(tick); submitTest(true); return; }
+    const m = Math.floor(left/60000), sec = Math.floor(left%60000/1000);
+    const el = document.getElementById('timer');
+    if(el){ el.textContent = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'); if(left<5*60000) el.style.color = '#e5484d'; }
+  };
+  paint();
+  tick = setInterval(paint, 500);
+}
+
+/* ---------------- 答题卡 ---------------- */
+function openSheet(){
+  const s = st();
+  let html = `<h4>答题卡 · 已答 ${Object.keys(s.ans).length}/${s.order.length}</h4><div class="grid">`;
+  s.order.forEach((idx,k)=>{
+    let cls = 'gitem';
+    if(s.ans[k]) cls += ' done';
+    if(k===curIdx()) cls += ' cur';
+    html += `<div class="${cls}" onclick="jump(${k})">${k+1}</div>`;
+  });
+  html += `</div><div style="height:14px"></div>
+  <div class="row"><button class="btn ghost" style="flex:1" onclick="closeSheet()">继续答题</button>
+  <button class="btn primary" style="flex:1" onclick="submitTest(false)">交卷</button></div>`;
+  document.getElementById('sheet').innerHTML = html;
+  document.getElementById('mask').classList.add('show');
+}
+function closeSheet(){ document.getElementById('mask').classList.remove('show'); }
+function jump(k){ setIdx(k); closeSheet(); render(); }
+
+/* ---------------- 交卷 ---------------- */
+function submitTest(auto){
+  const s = S.test;
+  if(!auto && !confirm('确定交卷？')) return;
+  let right = 0, wrong = 0, peeked = 0;
+  s.order.forEach((idx,k)=>{
+    const it = ITEMS[idx], a = s.ans[k];
+    if(it.type==='c'){ if(a===it.ans) right++; else wrong++; }
+    else { if(a==='__right__') right++; else wrong++; }
+    if(s.peek[k]) peeked++;
+  });
+  s.done = true;
+  s.score = Math.round(right/s.order.length*100);
+  s.right = right; s.wrong = wrong; s.peekn = peeked;
+  s.used = Math.min(s.limit, Date.now()-s.start);
+  S.last = {score:s.score, at:Date.now()};
+  save(); clearInterval(tick);
+  go('result',{test:true});
+}
+function restartTest(){ S.test = newTest(); save(); mode='test'; go('practice',{i:0}); }
+
+/* ---------------- 结果 ---------------- */
+function viewResult(){
+  const s = S.test;
+  if(!s || !s.done) return viewHome();
+  const total = s.order.length;
+  const color = s.score>=85 ? '#17a673' : (s.score>=60 ? '#f0a020' : '#e5484d');
+  const C = 2*Math.PI*56;
+  const mins = Math.floor(s.used/60000), secs = Math.floor(s.used%60000/1000);
+  const wrongs = s.order.map((idx,k)=>({k:k, it:ITEMS[idx]})).filter(o=>{
+    const a = s.ans[o.k];
+    if(o.it.type==='c') return a !== o.it.ans;
+    return a !== '__right__';
+  });
+  return `
+  <div class="topbar"><div class="back" onclick="go('home')">‹</div><div class="title">模考成绩</div></div>
+  <div class="scroll">
+    <div class="card">
+      <div class="ring">
+        <svg width="132" height="132">
+          <circle cx="66" cy="66" r="56" stroke="#eef1f6" stroke-width="12" fill="none"/>
+          <circle cx="66" cy="66" r="56" stroke="${color}" stroke-width="12" fill="none"
+            stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-s.score/100)).toFixed(1)}" stroke-linecap="round"/>
+        </svg>
+        <div class="val"><b style="color:${color}">${s.score}</b><span>百分制得分</span></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b style="color:#0d8a5c">${s.right}</b><span>答对</span></div>
+        <div class="kpi"><b style="color:#c0392b">${s.wrong}</b><span>答错 / 未答</span></div>
+        <div class="kpi"><b style="color:#c07a12">${s.peekn}</b><span>查看过答案</span></div>
+      </div>
+      <div class="muted" style="text-align:center;margin-top:12px">用时 ${mins} 分 ${secs} 秒 · 共 ${total} 题</div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn ghost" style="flex:1" onclick="restartTest()">再考一次</button>
+        <button class="btn primary" style="flex:1" onclick="go('home')">返回首页</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h4 style="margin:0 0 6px;font-size:15px">错题回顾（${wrongs.length}）</h4>
+      ${wrongs.length ? wrongs.map(o=>{
+        const a = s.ans[o.k];
+        const mine = o.it.type==='c'
+          ? (a ? a+'. '+(o.it.opts[LET.indexOf(a)]||'') : '未作答')
+          : (a && a!=='__wrong__' ? (s.note[o.k]||'已自评答对') : (s.note[o.k]||'未作答'));
+        const right = o.it.type==='c' ? o.it.ans+'. '+(o.it.opts[LET.indexOf(o.it.ans)]||'') : o.it.ans;
+        return `<div class="wq">
+          <div class="t">【${o.it.type==='c'?'选择':'填空'} ${o.it.no}】${esc(o.it.q)}</div>
+          <div class="a"><span class="tag bad">你的答案</span>${esc(mine)}</div>
+          <div class="a"><span class="tag good">正确答案</span>${esc(right)}</div>
+        </div>`;
+      }).join('') : '<div class="muted">全部正确 🎉</div>'}
+    </div>
+    <div style="height:16px"></div>
+  </div>`;
+}
+
+document.addEventListener('keydown', e=>{ if(e.keyCode===27 && route.name!=='home') backHome(); });
+window.__back = function(){ if(document.getElementById('mask').classList.contains('show')){ closeSheet(); return 'stay'; } if(route.name!=='home'){ backHome(); return 'stay'; } return 'exit'; };
+render();
+</script>
+</body>
+</html>
