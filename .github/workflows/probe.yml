@@ -3,7 +3,11 @@ on:
   push:
     branches: [ probe ]
 jobs:
-  mac:
-    runs-on: macos-14
+  win:
+    runs-on: windows-latest
     steps:
-      - run: echo "mac works" && sw_vers && xcodebuild -version
+      - run: echo windows works
+  mac:
+    runs-on: macos-latest
+    steps:
+      - run: echo mac works
